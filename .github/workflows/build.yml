@@ -104,16 +104,25 @@ jobs:
             throw "extern/commonlibsse-ng is missing - the submodule did not arrive"
           }
 
+      # NOT the vs2022-windows preset: windows-latest now ships Visual Studio 18
+      # (2026), and the preset's "Visual Studio 17 2022" generator fails with
+      # "could not find any instance of Visual Studio". Ninja + the MSVC env set
+      # by msvc-dev-cmd is generator-independent and also compiles faster.
       - name: Configure
         run: |
+          cmake --help | Select-String "Visual Studio|Ninja" | Select-Object -First 6
           cmake -S plugin-skse -B plugin-skse/build `
-            --preset vs2022-windows `
+            -G Ninja `
+            -DCMAKE_BUILD_TYPE=Release `
+            "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" `
+            -DVCPKG_TARGET_TRIPLET=x64-windows-static-md `
+            -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL `
             -DLONGWINTER_OUTPUT_FOLDER= `
             "-DCMAKE_C_COMPILER_LAUNCHER=sccache" `
             "-DCMAKE_CXX_COMPILER_LAUNCHER=sccache"
 
       - name: Build (Release)
-        run: cmake --build plugin-skse/build --config Release --parallel
+        run: cmake --build plugin-skse/build --parallel
 
       - name: sccache stats
         run: sccache --show-stats
@@ -123,12 +132,12 @@ jobs:
       - name: Unit tests (non-blocking)
         continue-on-error: true
         run: |
-          $exe = "plugin-skse/build/Release/LongwinterTests.exe"
+          $exe = "plugin-skse/build/LongwinterTests.exe"
           if (Test-Path $exe) { & $exe } else { Write-Host "LongwinterTests not produced - skipped" }
 
       - name: Stage the mod files
         run: |
-          $dll = "plugin-skse/build/Release/Longwinter.dll"
+          $dll = "plugin-skse/build/Longwinter.dll"
           if (-not (Test-Path $dll)) { throw "Longwinter.dll was not produced" }
 
           New-Item -ItemType Directory -Force -Path dist/SKSE/Plugins | Out-Null
@@ -148,6 +157,6 @@ jobs:
           name: Longwinter-${{ github.sha }}
           path: |
             Longwinter_*.zip
-            plugin-skse/build/Release/Longwinter.dll
-            plugin-skse/build/Release/Longwinter.pdb
+            plugin-skse/build/Longwinter.dll
+            plugin-skse/build/Longwinter.pdb
           if-no-files-found: error
