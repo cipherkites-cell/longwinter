@@ -640,6 +640,7 @@ namespace Longwinter::Mapper
         apply_bool("bWetBarOwnPlace", thermometer.umidade_lugar);
         apply_range("fWetBarX", 0.0f, 1.0f, thermometer.umidade_x);
         apply_range("fWetBarY", 0.0f, 4000.0f, thermometer.umidade_y);
+        apply_range("fHudScale", 0.5f, 3.0f, thermometer.hud_escala);
         if (ini.Get("Thermometer", "iBodyWidgetPlace")) {
             const auto value = ini.GetFloat("Thermometer", "iBodyWidgetPlace");
             if (value && *value >= 0.0f && *value <= 2.0f && *value == static_cast<float>(static_cast<int>(*value))) {
