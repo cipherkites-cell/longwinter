@@ -19,6 +19,8 @@
 
 #include "Engine/Thermal/ThermalTypes.h"
 
+#include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <string>
 #include <string_view>
@@ -62,8 +64,26 @@ namespace Longwinter::Apply
         float umidade_x = 0.50f;        // fWetBarX: the wetness bar's centre, fraction of the width
         float umidade_y = 58.0f;        // fWetBarY: its top edge, pixels from the top
 
+        // The size knob: one multiplier for the two bars and the two widget
+        // fonts. 1 is the 1080p design; 2 reads the same on a 4K screen.
+        // Positions keep their own pixels and fractions, unscaled.
+        float hud_escala = 1.0f;        // fHudScale: 0.5 to 3, multiplies the HUD's size
+
         bool operator==(const ThermometerParams&) const = default;
     };
+
+    inline constexpr float kHudScaleMin = 0.5f;
+    inline constexpr float kHudScaleMax = 3.0f;
+
+    // The HUD's size multiplier, kept sane: a missing or silly value reads as 1.
+    inline float HudScaleOf(const ThermometerParams& params)
+    {
+        const float s = params.hud_escala;
+        if (!(s > 0.0f) || !std::isfinite(s)) {
+            return 1.0f;
+        }
+        return std::clamp(s, kHudScaleMin, kHudScaleMax);
+    }
 
     inline constexpr int kThermometerHalfCells = 10;
 

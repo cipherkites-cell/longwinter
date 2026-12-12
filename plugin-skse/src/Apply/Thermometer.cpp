@@ -138,19 +138,24 @@ namespace Longwinter::Apply
         const float w = std::isfinite(screen_w) && screen_w > 0.0f ? screen_w : 1920.0f;
         const float h = std::isfinite(screen_h) && screen_h > 0.0f ? screen_h : 1080.0f;
         const auto finite = [](float v, float fallback) { return std::isfinite(v) ? v : fallback; };
+        const float sc = HudScaleOf(params);
+        const float barW = kBarWidth * sc;
+        const float barH = kBarHeight * sc;
+        const float wetH = kWetBarHeight * sc;
+        const float gap = kBarGap * sc;
         const auto left = [&](float centre) {
-            return std::clamp(std::clamp(finite(centre, 0.5f), 0.0f, 1.0f) * w - kBarWidth * 0.5f, 0.0f, (std::max)(0.0f, w - kBarWidth));
+            return std::clamp(std::clamp(finite(centre, 0.5f), 0.0f, 1.0f) * w - barW * 0.5f, 0.0f, (std::max)(0.0f, w - barW));
         };
         const auto top = [&](float y, float height) { return std::clamp(finite(y, 0.0f), 0.0f, (std::max)(0.0f, h - height)); };
         BarPlacement out;
         out.bar_x = left(params.barra_x);
-        out.bar_y = top(params.barra_y, kBarHeight);
+        out.bar_y = top(params.barra_y, barH);
         if (params.umidade_lugar) {
             out.wet_x = left(params.umidade_x);
-            out.wet_y = top(params.umidade_y, kWetBarHeight);
+            out.wet_y = top(params.umidade_y, wetH);
         } else {
             out.wet_x = out.bar_x;
-            out.wet_y = out.bar_y + kBarHeight + kBarGap;
+            out.wet_y = out.bar_y + barH + gap;
         }
         return out;
     }
