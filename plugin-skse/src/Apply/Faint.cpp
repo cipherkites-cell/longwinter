@@ -375,27 +375,27 @@ namespace Longwinter::Apply
     {
         switch (decision.outcome) {
         case FaintOutcome::Aldeia:
-            return "You collapsed in the cold. Someone found you and carried you to shelter.";
+            return "你在寒冷中倒下。有人发现了你，把你抬到了能避寒的地方。";
         case FaintOutcome::Seguidor:
-            return "You collapsed in the cold. Your companion kept you alive.";
+            return "你在寒冷中倒下。你的同伴保住了你的命。";
         case FaintOutcome::Roubado:
             if (gold_taken > 0) {
-                return "You collapsed by the road. You wake robbed of " + std::to_string(gold_taken) + " gold.";
+                return "你在路边倒下。醒来时被抢走了 " + std::to_string(gold_taken) + " gold.";
             }
-            return "You collapsed by the road. Someone went through your pockets.";
+            return "你在路边倒下。有人翻过你的口袋。";
         case FaintOutcome::NoLugar:
-            return decision.side == FaintSide::Frio ? "You wake where you fell, frozen to the bone."
-                                                    : "You wake where you fell, still burning.";
+            return decision.side == FaintSide::Frio ? "你在倒地处醒来，骨子里都是寒气。"
+                                                    : "你在倒地处醒来，身上仍然滚烫。";
         case FaintOutcome::Morte:
-            return "You did not wake up.";
+            return "你没能醒过来。";
         case FaintOutcome::Sombra:
-            return "You collapsed in the heat. You wake in the shade.";
+            return "你被高温击倒。醒来时身在阴凉处。";
         case FaintOutcome::Agua:
-            return "You collapsed in the heat. You wake at the water's edge.";
+            return "你被高温击倒。醒来时在水边。";
         case FaintOutcome::Saida:
-            return "You collapsed in the heat. You wake by the way out.";
+            return "你被高温击倒。醒来时就在出口旁。";
         case FaintOutcome::Dentro:
-            return "You collapsed in the heat. Someone carried you away from the fire.";
+            return "你被高温击倒。有人把你从火边搬开了。";
         }
         return "You wake.";
     }
@@ -403,18 +403,18 @@ namespace Longwinter::Apply
     std::string FaintWakeText(const FaintDecision& decision, int gold_taken, bool fire_confirmed)
     {
         std::string text = decision.outcome == FaintOutcome::Seguidor && fire_confirmed
-            ? "You collapsed in the cold. Your companion kept you alive by a fire." : FaintMessage(decision, gold_taken);
+            ? "你在寒冷中倒下。你的同伴在火边守着你，让你活了下来。" : FaintMessage(decision, gold_taken);
         if (decision.outcome == FaintOutcome::Morte) {
             return text;
         }
         const float hours = std::isfinite(decision.hours) ? decision.hours : 0.0f;
         const long rounded = std::lround(hours);
         if (hours < 0.5f) {
-            text += " Less than an hour has passed.";
+            text += " 过去不到一个小时。";
         } else if (rounded == 1) {
-            text += " About an hour has passed.";
+            text += " 大约过去了一个小时。";
         } else {
-            text += " About " + std::to_string(rounded) + " hours have passed.";
+            text += " About " + std::to_string(rounded) + " 个小时过去了。";
         }
         return text;
     }

@@ -14,27 +14,27 @@ namespace Longwinter::Apply
         using Engine::Thermal::Stage;
         switch (stage) {
         case Stage::Morte:
-            return "Dying of cold";
+            return "冻死";
         case Stage::Hipotermia:
-            return "Hypothermia";
+            return "失温";
         case Stage::Congelando:
-            return "Freezing";
+            return "冻僵";
         case Stage::ComFrio:
-            return "Cold";
+            return "寒冷";
         case Stage::Fresco:
-            return "Chilly";
+            return "微凉";
         case Stage::Morno:
-            return "Comfortable";
+            return "舒适";
         case Stage::Quente:
-            return "Warm";
+            return "温暖";
         case Stage::Superaquecido:
-            return "Overheated";
+            return "过热";
         case Stage::Exaustao:
-            return "Heat exhaustion";
+            return "中暑衰竭";
         case Stage::Desmaio:
-            return "Fainting";
+            return "昏厥";
         default:
-            return "Comfortable";
+            return "舒适";
         }
     }
 
@@ -58,15 +58,15 @@ namespace Longwinter::Apply
         bool show_sheltered)
     {
         const float t = std::isfinite(body_temp) ? body_temp : 0.0f;
-        const std::string tag = (show_sheltered && sheltered) ? " [sheltered]" : "";
+        const std::string tag = (show_sheltered && sheltered) ? "［有遮蔽］" : "";
         const std::string number = std::format("{:.1f} {}{}", t, ThermometerStageName(stage), tag);
         switch (mode) {
         case 0:
-            return "Body " + ThermometerBar(t);
+            return "体温 " + ThermometerBar(t);
         case 1:
-            return "Body " + number;
+            return "体温 " + number;
         default:
-            return "Body " + ThermometerBar(t) + " " + number;
+            return "体温 " + ThermometerBar(t) + " " + number;
         }
     }
 
@@ -95,18 +95,18 @@ namespace Longwinter::Apply
     {
         using Engine::Thermal::Stage;
         switch (band) {
-        case Stage::Morte: return "Deadly cold";
-        case Stage::Hipotermia: return "Bitter cold";
-        case Stage::Congelando: return "Freezing";
-        case Stage::ComFrio: return "Cold";
-        case Stage::Fresco: return "Chilly";
-        case Stage::Morno: return "Mild";
-        case Stage::Quente: return "Warm";
-        case Stage::Superaquecido: return "Hot";
-        case Stage::Exaustao: return "Scorching";
-        case Stage::Desmaio: return "Deadly heat";
+        case Stage::Morte: return "严寒致死";
+        case Stage::Hipotermia: return "刺骨严寒";
+        case Stage::Congelando: return "冻僵";
+        case Stage::ComFrio: return "寒冷";
+        case Stage::Fresco: return "微凉";
+        case Stage::Morno: return "温和";
+        case Stage::Quente: return "温暖";
+        case Stage::Superaquecido: return "炎热";
+        case Stage::Exaustao: return "灼热";
+        case Stage::Desmaio: return "致命高温";
         }
-        return "Mild";
+        return "温和";
     }
 
     ThermometerWidgetReading BodyWidget(float body_temp, Engine::Thermal::Stage stage)

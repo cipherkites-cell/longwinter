@@ -23,43 +23,29 @@ namespace Longwinter::Apply
         // never ; or # (the .ini would cut them there).
         constexpr std::array<std::string_view, kIntroEventCount> kDefaultTexts = {
             // Book
-            "Notes for the Long Winter has been added to your pack.",
+            "《长冬手记》已加入你的背包。",
             // Welcome
-            "Longwinter\n\n"
-            "From now on the cold, the wind and the wet are part of the road. Dress in layers, keep dry, "
-            "and find a roof or make camp before the night takes your warmth. Too many clothes in the heat "
-            "work against you too.\n\n"
-            "Notes for the Long Winter, in your pack, tells you how it all works. Your camping powers are in "
-            "the Powers menu, and Read the Elements tells you what the weather is doing to you.",
+            "长冬\n\n从此，寒冷、风与湿意都是旅途的一部分。分层穿衣、保持干燥，在夜色夺走你的体温之前找到屋檐或扎营。天气炎热时，过多的衣物同样会害了你。\n\n背包里的《长冬手记》讲清了整套机制。扎营能力在「能力」菜单中，「解读元素」会告诉你天气正对你做什么。",
             // Cold
-            "You are cold. Warm clothes, a fire or a roof will bring your warmth back. The longer you stay "
-            "cold, the longer it takes to recover. Read the Elements, in your Powers, shows what is chilling you.",
+            "你感到寒冷。保暖衣物、火堆或屋檐都能让你回暖。受寒越久，恢复越慢。「能力」菜单中的「解读元素」会显示是什么在让你变冷。",
             // Wet
-            "You are wet. Wet clothes lose much of their warmth, and in the cold they freeze. Dry off by a "
-            "fire or under a roof. An outer layer that keeps out the wind keeps out the rain too.",
+            "你湿了。湿衣会失去大半保暖，在寒冷中还会结冰。到火边或屋檐下烘干。能挡风的外层同样能挡雨。",
             // Shelter
-            "You are out of the weather. Under a roof the wind, the rain and the snow cannot reach you, and "
-            "your clothes start to dry. A tent of your own does the same wherever you camp.",
+            "你已避开风雨。在屋檐下，风、雨、雪都够不到你，衣物也开始变干。自己的帐篷在任何扎营处都有同样效果。",
             // Campfire
-            "Your campfire is lit. Stand close to warm up and dry off. It burns for some hours and then goes "
-            "out. Put a cooking pot over it to cook hot food and drinks that ease the cold for a while.",
+            "你的篝火已点燃。靠近它取暖、烘干。它会燃烧数小时后熄灭。架上锅具可烹制热食热饮，暂时缓解寒冷。",
             // Tent
-            "Your camp is up. Time spent in it leaves you with Camp Comfort, and while it lasts you warm up "
-            "faster. A fire and stations beside the tent add to it. Use Pack Up Camp, or activate the tent, "
-            "to take it down.",
+            "你的营地已搭好。在其中停留会获得「营地舒适」，持续期间你回暖更快。帐篷旁的火与工作台会增强它。使用「收起营地」或直接激活帐篷即可撤营。",
             // Faint
-            "You fainted. When the cold or the heat is too much, your body gives out, and you wake hours "
-            "later, weak, where you fell or wherever someone carried you. Mind your warmth before it comes to that.",
+            "你昏迷了。当寒冷或高温超过极限，身体会垮掉，数小时后你会在倒地处或被人带走的地方虚弱醒来。在到那一步之前，请留意体温。",
             // SkillPoint
-            "You can choose a Longwinter perk. Cast Survival Skill or Camping Skill, in your Powers, to open "
-            "its tree.",
+            "你可以选择一个长冬专长。施放「能力」菜单中的生存技能或露营技能即可打开其技能树。",
             // Heat
-            "You are too warm. The clothes that save you in the snow hold heat by a fire or in the sun. Take "
-            "a layer off, find shade or get into the water.",
+            "你过于暖和了。在雪地里救命的衣服，在火边或阳光下会闷热。脱掉一层、找阴凉处或下水。",
         };
 
         constexpr std::array<std::string_view, kIntroEventCount> kNames = {
-            "book", "welcome", "cold", "wet", "shelter", "campfire", "tent", "faint", "skill_point", "heat",
+            "book", "welcome", "cold", "湿", "shelter", "campfire", "tent", "faint", "skill_point", "heat",
         };
 
         constexpr std::array<std::string_view, kIntroEventCount> kSuffixes = {
