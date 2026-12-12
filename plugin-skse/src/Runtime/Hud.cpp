@@ -268,9 +268,10 @@ namespace Longwinter::Runtime::Hud
 
             // D344: the places from the pure rule.
             const Longwinter::Apply::BarPlacement at = Longwinter::Apply::PlaceBars(bars, W, H);
-            const float barW = Longwinter::Apply::kBarWidth;
-            const float barH = Longwinter::Apply::kBarHeight;
-            const float wetH = Longwinter::Apply::kWetBarHeight;
+            const float sc = Longwinter::Apply::HudScaleOf(bars);
+            const float barW = Longwinter::Apply::kBarWidth * sc;
+            const float barH = Longwinter::Apply::kBarHeight * sc;
+            const float wetH = Longwinter::Apply::kWetBarHeight * sc;
             const float x0 = at.bar_x;
             const float y = at.bar_y;
             const float cx = x0 + barW * 0.5f;
@@ -294,17 +295,17 @@ namespace Longwinter::Runtime::Hud
             const float t = std::clamp(bodyTemp, -100.0f, 100.0f);
             if (t < -0.5f) {
                 const float w = (barW * 0.5f) * std::clamp(-t / 100.0f, 0.0f, 1.0f);
-                drawRect(cx - w, y + 1.0f, w, barH - 2.0f, DirectX::XMVectorSet(0.23f, 0.48f, 1.0f, 0.95f));
+                drawRect(cx - w, y + sc, w, barH - 2.0f * sc, DirectX::XMVectorSet(0.23f, 0.48f, 1.0f, 0.95f));
             } else if (t > 0.5f) {
                 const float w = (barW * 0.5f) * std::clamp(t / 100.0f, 0.0f, 1.0f);
-                drawRect(cx, y + 1.0f, w, barH - 2.0f, DirectX::XMVectorSet(1.0f, 0.48f, 0.18f, 0.95f));
+                drawRect(cx, y + sc, w, barH - 2.0f * sc, DirectX::XMVectorSet(1.0f, 0.48f, 0.18f, 0.95f));
             }
-            drawRect(cx - 1.0f, y, 2.0f, barH, DirectX::XMVectorSet(1.0f, 1.0f, 1.0f, 0.55f));
+            drawRect(cx - sc, y, 2.0f * sc, barH, DirectX::XMVectorSet(1.0f, 1.0f, 1.0f, 0.55f));
             // D165: the stage borders on both sides, the same line as the
             // wetness bar's levels, read from the stage table.
             for (const float border : Longwinter::Engine::Thermal::StageBorders()) {
                 const float f = Longwinter::Engine::Thermal::ThermalBarFraction(border);
-                drawRect(x0 + barW * f - 1.0f, y, 2.0f, barH, DirectX::XMVectorSet(1.0f, 1.0f, 1.0f, 0.60f));
+                drawRect(x0 + barW * f - sc, y, 2.0f * sc, barH, DirectX::XMVectorSet(1.0f, 1.0f, 1.0f, 0.60f));
             }
 
             const float wet = std::clamp(wetness, 0.0f, 1.0f);
@@ -314,7 +315,7 @@ namespace Longwinter::Runtime::Hud
             // D160: the level lines - damp, wet, soaked.
             for (const float mark : marks) {
                 if (mark > 0.0f && mark < 1.0f) {
-                    drawRect(wx0 + barW * mark - 1.0f, wy, 2.0f, wetH, DirectX::XMVectorSet(1.0f, 1.0f, 1.0f, 0.60f));
+                    drawRect(wx0 + barW * mark - sc, wy, 2.0f * sc, wetH, DirectX::XMVectorSet(1.0f, 1.0f, 1.0f, 0.60f));
                 }
             }
 
@@ -406,7 +407,8 @@ namespace Longwinter::Runtime::Hud
             ctx->RSGetViewports(&nvp, &vp);
             const float W = (nvp > 0 && vp.Width > 0.0f) ? vp.Width : 1920.0f;
             const float H = (nvp > 0 && vp.Height > 0.0f) ? vp.Height : 1080.0f;
-            const float s = static_cast<float>((std::max)(1L, std::lround(f.scale)));
+            const float hudSc = Longwinter::Apply::HudScaleOf(f.bars);
+            const float s = std::clamp(std::round(f.scale * hudSc), 1.0f, 12.0f);
 
             const WidgetBox thermo = MeasureWidget(f.text, s);
             const WidgetBox bodyBox = MeasureWidget(f.bodyText, s);
