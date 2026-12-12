@@ -13,15 +13,15 @@ namespace Longwinter::Mapper
             // Fase 12 C (D244): the names of the new list.
             switch (grade) {
             case ShelterGrade::Improvisada:
-                return "Makeshift tent";
+                return "简易帐篷";
             case ShelterGrade::Basica:
-                return "Small tent";
+                return "小帐篷";
             case ShelterGrade::Avancada:
-                return "Medium tent";
+                return "中帐篷";
             case ShelterGrade::Especial:
-                return "Large tent";
+                return "大帐篷";
             default:
-                return "Tent";
+                return "帐篷";
             }
         }
 
@@ -29,17 +29,17 @@ namespace Longwinter::Mapper
         {
             switch (station) {
             case StationKind::Alchemy:
-                return "Alchemy";
+                return "炼金台";
             case StationKind::Cooking:
-                return "Cooking pot";
+                return "锅具";
             case StationKind::Tanning:
-                return "Tanning rack";
+                return "制革架";
             case StationKind::Grindstone:
-                return "Grindstone";
+                return "磨石";
             case StationKind::Workbench:
-                return "Armorer's workbench";
+                return "制甲工作台";
             default:
-                return "Station";
+                return "工作台";
             }
         }
 
@@ -48,22 +48,22 @@ namespace Longwinter::Mapper
     std::string WheelSliceLabel(const WheelSlice& slice)
     {
         if (!slice.entry || slice.option == MountOption::FirewoodFire) {
-            return "Campfire";
+            return "篝火";
         }
         const auto& entry = *slice.entry;
         std::string label;
         switch (entry.kind) {
         case CampPieceKind::Tent:
             label = std::string(GradeWord(entry.grade)) +
-                    (entry.material == ShelterMaterial::Forrada   ? ", lined"
-                     : entry.material == ShelterMaterial::Simples ? ", single use"
-                                                                          : ", waxed");
+                    (entry.material == ShelterMaterial::Forrada   ? "，衬里"
+                     : entry.material == ShelterMaterial::Simples ? "，一次性"
+                                                                          : "，打蜡");
             break;
         case CampPieceKind::Station:
-            label = std::string(StationWord(entry.station)) + (entry.permanent ? "" : ", single use");
+            label = std::string(StationWord(entry.station)) + (entry.permanent ? "" : "，一次性");
             break;
         case CampPieceKind::Campfire:
-            label = "Campfire";
+            label = "篝火";
             break;
         default:
             label = entry.editor_id;
@@ -73,7 +73,7 @@ namespace Longwinter::Mapper
             label += " x" + std::to_string(slice.count);
         }
         if (slice.option == MountOption::TentOnly) {
-            label += ", tent only";
+            label += "，仅帐篷";
         }
         return label;
     }
@@ -233,45 +233,44 @@ namespace Longwinter::Mapper
     std::string WheelReason(const WheelSlice& slice)
     {
         const auto wood = [](int n) {
-            return std::to_string(n) + " firewood";
+            return std::to_string(n) + " 根木柴";
         };
         switch (slice.block) {
         case WheelBlock::Interior:
-            return "Not indoors";
+            return "不能在室内扎营";
         case WheelBlock::AlreadyCamped:
-            return "Already camped here";
+            return "此处已扎营";
         case WheelBlock::Firewood:
-            return "Needs " + wood(slice.firewood_needed) + " (have " + std::to_string(slice.firewood_carried) + ")";
+            return "需要 " + wood(slice.firewood_needed) + "（现有 " + std::to_string(slice.firewood_carried) + " 根）";
         case WheelBlock::FiresOff:
-            return "Campfires are off";
+            return "篝火已关闭";
         case WheelBlock::NeedsFire:
-            return "Needs a campfire nearby";
+            return "需要附近的篝火";
         case WheelBlock::NeedsTent:
-            return "Needs a pitched tent nearby";
+            return "需要附近已搭好的帐篷";
         case WheelBlock::StationLimit:
-            return slice.station_limit > 0 ? "The tent nearby holds no more stations" : "No stations in a makeshift tent"; // D351
+            return slice.station_limit > 0 ? "附近帐篷已放不下工作台" : "简易帐篷放不下工作台"; // D351
         case WheelBlock::StationNotInTent:
-            return "No room in the small tent"; // D351
+            return "小帐篷放不下这台工作台"; // D351
         case WheelBlock::None:
             break;
         }
         if (slice.option == MountOption::TentOnly) {
-            return "Tent only: no fire, no stations"; // D328
+            return "仅帐篷：无火、无工作台"; // D328
         }
         if (slice.option == MountOption::FirewoodFire) {
-            return "Builds unlit from " + wood(slice.firewood_needed); // D327
+            return "需 " + wood(slice.firewood_needed) + " 搭建，建成时为未点燃"; // D327
         }
         if (slice.fire_kept) {
-            return "Uses your campfire nearby"; // D328
+            return "使用你附近的篝火"; // D328
         }
         if (slice.no_fire && slice.firewood_needed > 0) {
-            return "No fire: needs " + wood(slice.firewood_needed);
+            return "没有火：需要 " + wood(slice.firewood_needed);
         }
         if (slice.stations_left_out > 0) {
             // D351: the kits this tent has no room for stay in the pack.
-            return slice.station_limit <= 0 ? std::string("No stations in this tent")
-                                            : "Room for " + std::to_string(slice.station_limit)
-                                                  + (slice.station_limit == 1 ? " station" : " stations");
+            return slice.station_limit <= 0 ? std::string("这顶帐篷放不下工作台")
+                                            : "还能放 " + std::to_string(slice.station_limit) + " 个工作台";
         }
         return {};
     }
@@ -290,10 +289,10 @@ namespace Longwinter::Mapper
     const char* WheelPowerLabel(WheelPower power)
     {
         switch (power) {
-        case WheelPower::PackUp: return "Pack up camp";
-        case WheelPower::ReadElements: return "Read the elements";
-        case WheelPower::SurvivalSkill: return "Survival skill";
-        case WheelPower::CampingSkill: return "Camping skill";
+        case WheelPower::PackUp: return "收起营地";
+        case WheelPower::ReadElements: return "解读元素";
+        case WheelPower::SurvivalSkill: return "生存技能";
+        case WheelPower::CampingSkill: return "露营技能";
         }
         return "";
     }

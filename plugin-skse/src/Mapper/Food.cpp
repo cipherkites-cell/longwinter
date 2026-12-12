@@ -177,9 +177,9 @@ namespace Longwinter::Mapper
         std::string line(FoodCard::kPrefix);
         if (immediate) {
             const float after = AfterFoodImpulse(context.body, kind, false, context.difficulty, params, context.trail_cook);
-            line += std::format("{:+.3g} body warmth now", after - context.body);
+            line += std::format("体温 {:+.3g}", after - context.body);
             if (food && Positive(context.trail_cook) > 0.0f) {
-                line += " (Trail Cook)";
+                line += "（野外炊事）";
             }
         }
         if (lasting) {
@@ -191,13 +191,13 @@ namespace Longwinter::Mapper
             if (immediate) {
                 line += "; ";
             }
-            line += kind == HotKind::Alcohol ? "alcohol cold relief " : "cold relief ";
+            line += kind == HotKind::Alcohol ? "酒类御寒 " : "御寒 ";
             if (here < profile.warmth) {
-                line += std::format("{:+.3g} here, up to ", here);
+                line += std::format("此处 {:+.3g}，最多 ", here);
             }
-            line += std::format("{:+.3g} for {:.3g} game h", profile.warmth, hours);
+            line += std::format("{:+.3g}，持续 {:.3g} 游戏小时", profile.warmth, hours);
             if (drink && Positive(context.warm_sip) > 0.0f) {
-                line += " (Warm Sip)";
+                line += "（暖饮）";
             }
         }
         line += '.';
@@ -215,20 +215,20 @@ namespace Longwinter::Mapper
         }
         // The native Active Effect exposes the duration in player time.
         // Only name the sources here so the tooltip has a single countdown.
-        std::string text = food ? "Hot food" : "";
+        std::string text = food ? "热食" : "";
         if (drink) {
-            text += food ? " and hot drink" : "Hot drink";
+            text += food ? " + 热饮" : "热饮";
         } else if (alcohol) {
-            text += food ? " and alcohol warmth" : "Alcohol warmth";
+            text += food ? " + 酒类暖意" : "酒类暖意";
         }
         text += '.';
         if (!counts) {
-            text += " It does nothing at this difficulty.";
+            text += " 在当前难度下不起作用。";
         } else if (warming_now) {
             if (Positive(*warming_now) >= 0.5f) {
-                text += std::format(" Warming you from the inside by {}.", std::lround(Positive(*warming_now)));
+                text += std::format(" 从内在为你回暖 {}。", std::lround(Positive(*warming_now)));
             } else {
-                text += " It only eases the cold, and you are not cold now.";
+                text += " 它只能缓解寒冷，而你现在并不冷。";
             }
         }
         return text;

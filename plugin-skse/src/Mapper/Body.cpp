@@ -318,10 +318,10 @@ namespace Longwinter::Mapper
         const char* NoticeText(WetnessLevel level)
         {
             switch (level) {
-            case WetnessLevel::Seco: return "Your clothes are dry.";
-            case WetnessLevel::Umido: return "Your clothes are damp.";
-            case WetnessLevel::Molhado: return "Your clothes are wet.";
-            case WetnessLevel::Encharcado: return "You are soaked to the skin.";
+            case WetnessLevel::Seco: return "你的衣物是干的。";
+            case WetnessLevel::Umido: return "你的衣物微湿。";
+            case WetnessLevel::Molhado: return "你的衣物湿了。";
+            case WetnessLevel::Encharcado: return "你已经湿透到骨头里。";
             }
             return nullptr;
         }

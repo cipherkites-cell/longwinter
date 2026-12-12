@@ -172,7 +172,7 @@ namespace Longwinter::Mapper
             return out;
         }
         if (out.wetness <= 0.001f) {
-            out.refused = "dry";
+            out.refused = "干燥";
             return out;
         }
         out.removed = out.wetness;
@@ -185,12 +185,12 @@ namespace Longwinter::Mapper
     const char* SteamDryText(const SteamDryResult& result)
     {
         if (result.refused && std::string_view(result.refused) == "water") {
-            return "The water around you will not let go.";
+            return "四周的水缠着你不放。";
         }
         if (result.refused) {
-            return "There is no water on you to drive off.";
+            return "你身上没有可驱散的水。";
         }
-        return "The water leaves you as steam, and takes some of your warmth with it.";
+        return "水化作蒸汽离你而去，也带走了你的一部分体温。";
     }
 
     FireDryResult FireDry(float wetness, bool in_water, float since_last, const MapperParams& params)
@@ -264,10 +264,10 @@ namespace Longwinter::Mapper
     const char* ReliefText(const Relief& relief)
     {
         if (relief.held) {
-            return "The soothing spell has no warmth left to lend yet.";
+            return "舒缓术暂时没有可借给你的暖意。";
         }
         if (relief.applied > 0.0f) {
-            return "The warmth is borrowed: you will recover from the cold more slowly.";
+            return "这份暖意是借来的：你从寒冷中恢复会更慢。";
         }
         return nullptr;
     }

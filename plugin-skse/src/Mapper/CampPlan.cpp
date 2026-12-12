@@ -790,15 +790,15 @@ namespace Longwinter::Mapper
     MountPrompt MountPromptFor(const MountPlan& plan)
     {
         if (plan.tent && plan.tent_only) {
-            return { "Pitch the tent here?", "Pitch tent" }; // D328
+            return { "在这里搭帐篷？", "搭帐篷" }; // D328
         }
         if (plan.tent) {
-            return { "Make camp here?", "Make camp" };
+            return { "在这里扎营？", "扎营" };
         }
         if (plan.campfire) {
-            return { "Build the campfire here?", "Build campfire" };
+            return { "在这里生篝火？", "生篝火" };
         }
-        return { "Set it up here?", "Set up" };
+        return { "在这里放置？", "放置" };
     }
 
     Placement PlaceStation(float heading, int index, const Shelter& tent, const MapperParams& params)
@@ -867,66 +867,64 @@ namespace Longwinter::Mapper
 
     std::string MountMessage(const MountPlan& plan)
     {
-        const std::string wood = std::to_string(plan.firewood_needed) +
-            (plan.firewood_needed == 1 ? " piece of firewood" : " pieces of firewood");
+        const std::string wood = std::to_string(plan.firewood_needed) + " 根木柴";
         if (plan.fire_kit) {
             if (plan.refusal == MountRefusal::None) {
-                return plan.firewood_fire ? "You build a campfire from your firewood. Activate it to light it."
-                                          : "You build a campfire. Activate it to light it.";
+                return plan.firewood_fire ? "你用木柴搭起一堆篝火。激活它即可点燃。"
+                                          : "你搭起一堆篝火。激活它即可点燃。";
             }
-            return plan.firewood_needed > 0 ? "A campfire needs " + wood + "." : "Campfires are turned off.";
+            return plan.firewood_needed > 0 ? "一堆篝火需要 " + wood + "。" : "篝火已关闭。";
         }
         if (plan.refusal == MountRefusal::NeedsFire) {
-            return "The cooking pot goes over a campfire. Build one first.";
+            return "锅具要架在篝火上。请先建一堆篝火。";
         }
         if (plan.refusal == MountRefusal::NeedsTent) {
-            return "A field station goes up beside a pitched tent.";
+            return "野外工作台要放在已搭好的帐篷旁。";
         }
         if (plan.refusal == MountRefusal::StationLimit) {
             // D351: the size of the tent nearby holds no more stations.
-            return plan.station_limit > 0 ? "Your tent has no room for another station."
-                                          : "A makeshift tent has no room for a station.";
+            return plan.station_limit > 0 ? "你的帐篷已放不下更多工作台。"
+                                          : "简易帐篷放不下工作台。";
         }
         if (plan.refusal == MountRefusal::StationNotInTent) {
-            return "The small tent has no room for an alchemy table."; // D351
+            return "小帐篷放不下炼金台。"; // D351
         }
         if (plan.refusal == MountRefusal::NothingToMount && plan.stations_without_tent && !plan.firewood_short) {
-            return "You have nothing to make camp with. A field station goes up beside a pitched tent.";
+            return "你没有可用于扎营的东西。野外工作台要放在已搭好的帐篷旁。";
         }
         if (plan.refusal == MountRefusal::NothingToMount) {
             if (plan.firewood_short && plan.cooking_without_fire) {
-                return "The cooking pot goes over a campfire, and a campfire needs " + wood + ".";
+                return "锅具要架在篝火上，而一堆篝火需要 " + wood + "。";
             }
             if (plan.firewood_short) {
-                return "You have nothing to make camp with. A campfire needs " + wood + ".";
+                return "你没有可用于扎营的东西。一堆篝火需要 " + wood + "。";
             }
-            return "You have nothing to make camp with.";
+            return "你没有可用于扎营的东西。";
         }
         if (plan.refusal != MountRefusal::None) {
             return {};
         }
         if (!plan.tent && !plan.campfire && !plan.stations.empty() && plan.chosen_used) {
             // Fase 12 A: one station kit - the pot on a fire, or a station at the tent.
-            return plan.pot_fire ? "You set the cooking pot over the fire." : "You set it up by your tent.";
+            return plan.pot_fire ? "你把锅具架到了火上。" : "你把它安置在帐篷旁。";
         }
         if (plan.tent_only) {
-            return "You pitch the tent."; // D328
+            return "你搭好了帐篷。"; // D328
         }
-        std::string text = plan.fire_kept ? "You make camp by your campfire." : "You make camp.";
+        std::string text = plan.fire_kept ? "你靠着篝火扎好了营。" : "你扎好了营。";
         if (plan.firewood_short) {
-            text += " No campfire: it needs " + wood + ".";
+            text += " 没有篝火：需要 " + wood + "。";
         }
         if (plan.cooking_without_fire) {
-            text += " The cooking pot waits for a campfire.";
+            text += " 锅具要等篝火才能用。";
         }
         if (plan.stations_without_tent) {
-            text += " The field stations wait for a pitched tent.";
+            text += " 野外工作台要等帐篷搭好。";
         }
         if (plan.stations_left_out > 0) {
             // D351: the station kits this tent has no room for stay packed.
-            text += plan.station_limit <= 0 ? " No stations in this tent."
-                                            : " The tent has room for " + std::to_string(plan.station_limit)
-                                                  + (plan.station_limit == 1 ? " station." : " stations.");
+            text += plan.station_limit <= 0 ? " 这顶帐篷放不下工作台。"
+                                            : " 帐篷还能放 " + std::to_string(plan.station_limit) + " 个工作台。";
         }
         return text;
     }
@@ -1620,14 +1618,14 @@ namespace Longwinter::Mapper
     const char* ChoiceLabel(TentChoice choice)
     {
         switch (choice) {
-        case TentChoice::Sleep: return "Sleep";
-        case TentChoice::Sit: return "Sit";
-        case TentChoice::LieDown: return "Lie down";
-        case TentChoice::Dismiss: return "Dismiss camp";
-        case TentChoice::GetUp: return "Get up";
-        case TentChoice::Stay: return "Stay";
-        case TentChoice::Strike: return "Pack up"; // D189
-        case TentChoice::Leave: return "Leave";
+        case TentChoice::Sleep: return "睡觉";
+        case TentChoice::Sit: return "坐下";
+        case TentChoice::LieDown: return "躺下";
+        case TentChoice::Dismiss: return "解散营地";
+        case TentChoice::GetUp: return "起身";
+        case TentChoice::Stay: return "留下";
+        case TentChoice::Strike: return "收起"; // D189
+        case TentChoice::Leave: return "离开";
         }
         return "?";
     }
