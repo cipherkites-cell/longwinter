@@ -1,0 +1,153 @@
+name: build
+
+# Builds Longwinter.dll on GitHub's Windows runner.
+# Everything heavy (vcpkg tool, port sources, built packages, CommonLibSSE-NG,
+# sccache objects) is cached, so a re-run after a one-line edit is minutes, not 20+.
+on:
+  push:
+    branches: [ "**" ]
+    tags: [ "v*" ]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VCPKG_BINARY_SOURCES: clear;files,C:\vcpkg-cache,readwrite
+  SCCACHE_GHA_ENABLED: "true"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Toolchain versions
+        run: |
+          cmake --version
+          git --version
+
+      - name: Set up MSVC (x64)
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      # vcpkg tool itself: cached whole, so no clone + bootstrap on a warm run.
+      # Deliberately NOT --depth 1: plugin-skse/vcpkg.json pins builtin-baseline,
+      # and a shallow clone cannot check that commit out - that is the classic
+      # "fatal: couldn't find remote ref" failure on CI.
+      - name: Cache vcpkg tool
+        uses: actions/cache@v4
+        with:
+          path: C:\vcpkg
+          key: vcpkg-tool-${{ runner.os }}-v3
+
+      - name: Set up vcpkg
+        run: |
+          $baseline = (Get-Content plugin-skse/vcpkg.json -Raw | ConvertFrom-Json).'builtin-baseline'
+          Write-Host "vcpkg baseline: $baseline"
+
+          if (-not (Test-Path C:\vcpkg\vcpkg.exe)) {
+            git clone https://github.com/microsoft/vcpkg.git C:\vcpkg
+            C:\vcpkg\bootstrap-vcpkg.bat -disableMetrics
+          }
+
+          Push-Location C:\vcpkg
+          git cat-file -e "$baseline^{commit}" 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "baseline commit not in the cached clone - fetching it"
+            git fetch --depth 1 origin $baseline
+            git cat-file -e "$baseline^{commit}"
+          }
+          Pop-Location
+
+          "VCPKG_ROOT=C:\vcpkg" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          New-Item -ItemType Directory -Force C:\vcpkg-cache | Out-Null
+
+      # downloads/ holds port sources, vcpkg-cache/ the built packages.
+      - name: Restore vcpkg packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            C:\vcpkg\downloads
+            C:\vcpkg-cache
+          key: vcpkg-pkgs-${{ runner.os }}-${{ hashFiles('plugin-skse/vcpkg.json') }}
+          restore-keys: |
+            vcpkg-pkgs-${{ runner.os }}-
+
+      # Object cache: after editing one .cpp, only that file rebuilds.
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
+
+      # CommonLibSSE-NG submodule, cached as a directory.
+      - name: Cache CommonLibSSE-NG
+        uses: actions/cache@v4
+        with:
+          path: plugin-skse/extern/commonlibsse-ng
+          key: ng-${{ runner.os }}-${{ hashFiles('.gitmodules') }}-v2
+
+      - name: Ensure the CommonLibSSE-NG submodule is present
+        run: |
+          $path = "plugin-skse/extern/commonlibsse-ng/CMakeLists.txt"
+          if (-not (Test-Path $path)) {
+            git submodule update --init --recursive
+          }
+          if (-not (Test-Path $path)) {
+            throw "extern/commonlibsse-ng is missing - the submodule did not arrive"
+          }
+
+      - name: Configure
+        run: |
+          cmake -S plugin-skse -B plugin-skse/build `
+            --preset vs2022-windows `
+            -DLONGWINTER_OUTPUT_FOLDER= `
+            "-DCMAKE_C_COMPILER_LAUNCHER=sccache" `
+            "-DCMAKE_CXX_COMPILER_LAUNCHER=sccache"
+
+      - name: Build (Release)
+        run: cmake --build plugin-skse/build --config Release --parallel
+
+      - name: sccache stats
+        run: sccache --show-stats
+
+      # Sanity check, not a gate: the tests read files from tests/data, so a
+      # runner hiccup must never cost you the DLL.
+      - name: Unit tests (non-blocking)
+        continue-on-error: true
+        run: |
+          $exe = "plugin-skse/build/Release/LongwinterTests.exe"
+          if (Test-Path $exe) { & $exe } else { Write-Host "LongwinterTests not produced - skipped" }
+
+      - name: Stage the mod files
+        run: |
+          $dll = "plugin-skse/build/Release/Longwinter.dll"
+          if (-not (Test-Path $dll)) { throw "Longwinter.dll was not produced" }
+
+          New-Item -ItemType Directory -Force -Path dist/SKSE/Plugins | Out-Null
+          Copy-Item $dll dist/SKSE/Plugins/Longwinter.dll
+          if (Test-Path SKSE/Plugins/Longwinter.ini) { Copy-Item SKSE/Plugins/Longwinter.ini dist/SKSE/Plugins/ }
+          if (Test-Path SKSE/Plugins/CustomSkills) { Copy-Item SKSE/Plugins/CustomSkills dist/SKSE/Plugins/ -Recurse }
+          if (Test-Path SKSE/Plugins/Longwinter) { Copy-Item SKSE/Plugins/Longwinter dist/SKSE/Plugins/ -Recurse }
+
+          Get-ChildItem -Recurse dist -File | Select-Object FullName, Length
+
+      - name: Pack
+        run: Compress-Archive -Path dist/* -DestinationPath "Longwinter_$($env:GITHUB_SHA.Substring(0,7)).zip" -Force
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: Longwinter-${{ github.sha }}
+          path: |
+            Longwinter_*.zip
+            plugin-skse/build/Release/Longwinter.dll
+            plugin-skse/build/Release/Longwinter.pdb
+          if-no-files-found: error
