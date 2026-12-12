@@ -55,7 +55,7 @@ namespace Longwinter::Runtime::BedRest
             Mapper::BedSleepProgress progress;
         };
         std::optional<SleepHandoff> g_sleep;
-        constexpr auto kDirectSleepHint = "Once standing, activate your bedroll and choose Go to Bed.";
+        constexpr auto kDirectSleepHint = "起身之后，激活你的铺盖并选择「上床睡觉」。";
 
         RE::TESFurniture* Base(std::uint32_t local)
         {

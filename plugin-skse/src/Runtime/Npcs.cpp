@@ -154,9 +154,9 @@ namespace Longwinter::Runtime::Npcs
                             if (actor && IsColdDown(actor.get()) && it->second.warmed && !EngineDown(actor.get())) {
                                 StopFollowerFall(actor.get(), it->second);
                                 g_falls.erase(it);
-                                RE::SendHUDMessage::ShowHUDMessage("You help your companion get up.");
+                                RE::SendHUDMessage::ShowHUDMessage("你扶起你的同伴。");
                             } else if (actor && IsColdDown(actor.get())) {
-                                RE::SendHUDMessage::ShowHUDMessage("Your companion is too cold to get up. Warm them by a fire.");
+                                RE::SendHUDMessage::ShowHUDMessage("你的同伴冷得站不起来。请带他到火边取暖。");
                             }
                         });
                     }

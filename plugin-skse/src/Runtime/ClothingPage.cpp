@@ -71,7 +71,7 @@ namespace Longwinter::Runtime::ClothingPage
             if (reading.player_ready) {
                 auto worn = Reader::Get().ReadWornClothing(player, true, true);
                 for (const auto& piece : worn) {
-                    auto label = piece.name.empty() ? std::string("Unnamed armor") : piece.name;
+                    auto label = piece.name.empty() ? std::string("未命名护甲") : piece.name;
                     if (piece.key) {
                         label += std::format(" ({})", IdentityLabel(*piece.key));
                     }
@@ -87,7 +87,7 @@ namespace Longwinter::Runtime::ClothingPage
             }
             for (const auto& [key, saved] : config.Clothing()) {
                 if (!Reader::ClothingAvailable(key)) {
-                    reading.rows.push_back({ key, saved, "Unavailable: " + IdentityLabel(key), {}, false });
+                    reading.rows.push_back({ key, saved, "不可用：" + IdentityLabel(key), {}, false });
                 }
             }
             return reading;
@@ -105,32 +105,32 @@ namespace Longwinter::Runtime::ClothingPage
                 const auto row = std::ranges::find_if(current.rows,
                     [&](const Row& item) { return item.equipped && item.key == edit.key; });
                 if (row == current.rows.end()) {
-                    return "Equip the item before applying an adjustment.";
+                    return "请先装备该物品再应用调整。";
                 }
                 if (edit.desired->cloak == ClothingCloak::Yes && !row->cloak_accessory) {
-                    return "Only an accessory can count as a separate cloak.";
+                    return "只有饰品才能计为独立披风。";
                 }
             }
             auto& files = PreferenceFiles::Get();
             const auto base = files.Read();
             if (!base.bytes) {
-                return "Could not read your preferences. No change applied.";
+                return "无法读取你的偏好设置，未应用任何改动。";
             }
             const auto written_before = Entry(ReadClothingOverrides(Ini::Parse(*base.bytes)), edit.key);
             if (written_before != edit.expected) {
-                return "This adjustment changed on disk. Reload the item before editing again.";
+                return "该调整已在磁盘上被修改。请先重新载入物品再编辑。";
             }
             if (written_before == edit.desired) {
-                return "There is no change to save.";
+                return "没有可保存的改动。";
             }
             std::string text = *base.bytes;
             if (!EditClothingOverride(text, edit.key, edit.desired) ||
                 Entry(ReadClothingOverrides(Ini::Parse(text)), edit.key) != edit.desired) {
-                return "The adjustment could not be saved in your preferences.";
+                return "该调整无法写入你的偏好设置。";
             }
             if (const auto error = files.Store(base, text)) {
                 spdlog::warn("Clothing: preference write failed for {} ({})", IdentityLabel(edit.key), error.message());
-                return "Could not save your preferences. No change applied.";
+                return "无法保存偏好设置，未应用任何改动。";
             }
             const auto saved = files.Read();
             auto& config = Config::Get();
@@ -138,7 +138,7 @@ namespace Longwinter::Runtime::ClothingPage
             if (!saved.bytes || saved.stamp.source != PreferenceSource::Personal ||
                 Entry(ReadClothingOverrides(Ini::Parse(*saved.bytes)), edit.key) != edit.desired ||
                 !config.ReloadIfChanged() || Entry(config.Clothing(), edit.key) != edit.desired) {
-                return "Could not confirm the saved adjustment. Check your preferences.";
+                return "无法确认已保存的调整，请检查偏好设置。";
             }
             return nullptr;
         }
@@ -166,7 +166,7 @@ namespace Longwinter::Runtime::ClothingPage
                     if (error) {
                         message = error;
                     } else {
-                        message = edit->desired ? "Adjustment applied." : "Automatic reading restored.";
+                        message = edit->desired ? "调整已应用。" : "已恢复自动读数。";
                         spdlog::info("Clothing: {} {} insulation={:.2f}->{:.2f} sealing={:.3f}->{:.3f} volume={:.2f}->{:.2f}",
                             edit->desired ? "applied" : "restored", IdentityLabel(edit->key),
                             before.insulation, current.total.insulation, before.sealing, current.total.sealing,
@@ -183,15 +183,15 @@ namespace Longwinter::Runtime::ClothingPage
         const char* SourceName(ClothingSource source)
         {
             switch (source) {
-            case ClothingSource::Personal: return "Personal adjustment";
-            case ClothingSource::SharedMaterial: return "Shared material profile";
-            default: return "Automatic reading";
+            case ClothingSource::Personal: return "个人调整";
+            case ClothingSource::SharedMaterial: return "共享材质配置";
+            default: return "自动读数";
             }
         }
 
         void ShowValues(const MaterialValues& values)
         {
-            ImGuiMCP::Text("Insulation %.1f   Wind blocked %.0f%%   Bulk %.1f",
+            ImGuiMCP::Text("保暖 %.1f   挡风 %.0f%%   蓬松 %.1f",
                 values.insulation, values.sealing * 100.0f, values.volume);
         }
     }
@@ -205,10 +205,10 @@ namespace Longwinter::Runtime::ClothingPage
                 QueueRead();
             }
         };
-        ImGuiMCP::TextWrapped("%s", "Review equipped items and save personal adjustments to Longwinter.user.ini.");
+        ImGuiMCP::TextWrapped("%s", "查看已装备的物品，并把个人调整保存到 Longwinter.user.ini。");
         const auto snapshot = g_reading.load();
         if (!snapshot) {
-            ImGuiMCP::Text("%s", "Reading equipped items...");
+            ImGuiMCP::Text("%s", "正在读取已装备物品……");
             refresh();
             return;
         }
@@ -217,11 +217,11 @@ namespace Longwinter::Runtime::ClothingPage
         }
         const auto& reading = snapshot->reading;
         if (reading.player_ready) {
-            ImGuiMCP::Text("%s", "Total clothing");
+            ImGuiMCP::Text("%s", "衣物合计");
             ShowValues({ reading.total.insulation, reading.total.sealing, reading.total.volume });
         }
         if (reading.rows.empty()) {
-            ImGuiMCP::Text("%s", reading.player_ready ? "No equipped armor or clothing." : "Load a game to read your clothing.");
+            ImGuiMCP::Text("%s", reading.player_ready ? "未装备任何护甲或衣物。" : "请先读取游戏存档再读取衣物。");
             refresh();
             return;
         }
@@ -242,7 +242,7 @@ namespace Longwinter::Runtime::ClothingPage
         for (const auto& row : reading.rows) {
             labels.push_back(row.label.c_str());
         }
-        const bool changed = ImGuiMCP::Combo("Item", &selected, labels.data(), static_cast<int>(labels.size()));
+        const bool changed = ImGuiMCP::Combo("物品", &selected, labels.data(), static_cast<int>(labels.size()));
         const auto& row = reading.rows[static_cast<std::size_t>(selected)];
         const bool edit_ended = awaiting != 0 && snapshot->edit_sequence >= awaiting;
         if (edit_ended) {
@@ -262,43 +262,43 @@ namespace Longwinter::Runtime::ClothingPage
             ImGuiMCP::Text("%s", SourceName(row.reading.source));
             ShowValues(row.reading.values);
             if (row.using_cloak) {
-                ImGuiMCP::Text("%s", "Eligible as an outer cloak.");
+                ImGuiMCP::Text("%s", "可作为外层披风。");
             } else if (!row.reading.covers) {
-                ImGuiMCP::Text("%s", "This item does not cover a body zone.");
+                ImGuiMCP::Text("%s", "该物品不覆盖任何身体部位。");
             }
         } else {
-            ImGuiMCP::TextWrapped("%s", "This item is unavailable. Its adjustment will return with its plugin.");
+            ImGuiMCP::TextWrapped("%s", "该物品不可用。其调整会随插件恢复而恢复。");
         }
         if (!row.key) {
-            ImGuiMCP::Text("%s", "This item has no persistent plugin identity.");
+            ImGuiMCP::Text("%s", "该物品没有持久的插件标识。");
             refresh();
             return;
         }
         if (row.equipped) {
-            constexpr const char* materials[]{ "Automatic material", "Light cloth", "Wool", "Fur", "Waxed cloth", "Customize" };
+            constexpr const char* materials[]{ "自动材质", "轻布", "羊毛", "毛皮", "打蜡布", "自定义" };
             int material = static_cast<int>(draft.material);
-            if (ImGuiMCP::Combo("Use a material", &material, materials, static_cast<int>(std::size(materials)))) {
+            if (ImGuiMCP::Combo("使用材质", &material, materials, static_cast<int>(std::size(materials)))) {
                 draft.material = static_cast<ClothingMaterial>(material);
                 dirty = true;
             }
-            ImGuiMCP::TextWrapped("%s", "Wool insulates more than Light cloth and less than Fur.");
+            ImGuiMCP::TextWrapped("%s", "羊毛的保暖好于轻布、差于毛皮。");
             if (draft.material == ClothingMaterial::Custom) {
-                const auto insulation = SliderArrows::Float("Insulation", draft.custom.insulation, 0.0f, 100.0f, 1);
-                const auto sealing = SliderArrows::Float("Wind sealing", draft.custom.sealing, 0.0f, 1.0f, 2);
-                const auto bulk = SliderArrows::Float("Bulk", draft.custom.volume, 0.0f, 100.0f, 1);
+                const auto insulation = SliderArrows::Float("保暖", draft.custom.insulation, 0.0f, 100.0f, 1);
+                const auto sealing = SliderArrows::Float("挡风", draft.custom.sealing, 0.0f, 1.0f, 2);
+                const auto bulk = SliderArrows::Float("蓬松", draft.custom.volume, 0.0f, 100.0f, 1);
                 dirty |= insulation.Changed() || sealing.Changed() || bulk.Changed();
             } else if (draft.material != ClothingMaterial::Automatic) {
                 ShowValues(ClothingPreset(draft.material));
             }
             if (row.cloak_accessory) {
-                constexpr const char* cloaks[]{ "Automatic", "Use as a cloak", "Do not use as a cloak" };
+                constexpr const char* cloaks[]{ "自动", "作为披风", "不作为披风" };
                 int cloak = static_cast<int>(draft.cloak);
-                if (ImGuiMCP::Combo("Cloak treatment", &cloak, cloaks, static_cast<int>(std::size(cloaks)))) {
+                if (ImGuiMCP::Combo("披风处理", &cloak, cloaks, static_cast<int>(std::size(cloaks)))) {
                     draft.cloak = static_cast<ClothingCloak>(cloak);
                     dirty = true;
                 }
             }
-            if (!pending && ImGuiMCP::Button("Apply")) {
+            if (!pending && ImGuiMCP::Button("应用")) {
                 auto desired = draft;
                 if (desired.material != ClothingMaterial::Custom) {
                     desired.custom = {};
@@ -312,12 +312,12 @@ namespace Longwinter::Runtime::ClothingPage
                 }
             }
         }
-        if (row.saved && !pending && ImGuiMCP::Button("Restore automatic reading")) {
+        if (row.saved && !pending && ImGuiMCP::Button("恢复自动读数")) {
             if (QueueRead(Edit{ *row.key, row.saved, std::nullopt })) {
                 awaiting = snapshot->edit_sequence + 1;
             }
         }
-        if (!pending && dirty && ImGuiMCP::Button("Reload item from preferences")) {
+        if (!pending && dirty && ImGuiMCP::Button("从偏好设置重新载入")) {
             expected = row.saved;
             draft = row.saved.value_or(ClothingOverride{});
             if (draft.material != ClothingMaterial::Custom) {

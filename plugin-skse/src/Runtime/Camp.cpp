@@ -446,7 +446,7 @@ namespace Longwinter::Runtime::Camp
                 return true;
             }
             spdlog::info("CAMP mount refused source={} reason=conjured_active tent={:08X}", source, active);
-            Notify("Dismiss your conjured shelter before pitching a tent.");
+            Notify("搭帐篷前请先解散召唤遮蔽。");
             return false;
         }
 
@@ -534,7 +534,7 @@ namespace Longwinter::Runtime::Camp
                     CampPersistence::Remember(*origin);
                 }
                 returning.erase(placed);
-                Notify("Collect your clothes before packing up this tent.");
+                Notify("收起帐篷前请先收回你的衣物。");
                 return false;
             }
             const int before = KitCount(recipient, kit);
@@ -1112,7 +1112,7 @@ namespace Longwinter::Runtime::Camp
             const bool lined = grounded || lined_floor.has_value();
             if (grounded && (!forms.grounded_lined_tent || !laid.front().support_z)) {
                 spdlog::warn("CAMP grounded lined placement refused: model or entry support unavailable");
-                Notify("The large lined tent could not be set up here.");
+                Notify("这顶大号衬里帐篷无法在此处展开。");
                 return;
             }
 
@@ -1231,7 +1231,7 @@ namespace Longwinter::Runtime::Camp
                             }
                             DeleteRef(tent_ref);
                             spdlog::warn("CAMP lined tent rollback reason=bed_placement count={} of {} source={}", beds, entry.beds, source);
-                            Notify("The bedrolls could not be set up here.");
+                            Notify("铺盖无法在此处展开。");
                             return;
                         }
                         if (!ConsumePlacedKit(tent_ref, g.group[plan.tent->holder], entry)) {
@@ -1240,7 +1240,7 @@ namespace Longwinter::Runtime::Camp
                             }
                             DeleteRef(tent_ref);
                             spdlog::warn("CAMP tent rollback reason=kit_not_consumed source={}", source);
-                            Notify("The camping kit is unavailable.");
+                            Notify("该营具当前不可用。");
                             return;
                         }
                         log_take(*plan.tent);
@@ -1294,7 +1294,7 @@ namespace Longwinter::Runtime::Camp
                         }
                     } else if (lined) {
                         spdlog::warn("CAMP lined tent refused reason=tent_placement source={}", source);
-                        Notify("The tent could not be set up here.");
+                        Notify("帐篷无法在此处展开。");
                         return;
                     }
                 } else if (piece.role == Mapper::LaidRole::Campfire) {
@@ -1456,7 +1456,7 @@ namespace Longwinter::Runtime::Camp
         {
             switch (refusal) {
             case Mapper::SiteRefusal::Interior: return "You cannot make camp indoors.";
-            case Mapper::SiteRefusal::Combat: return "You cannot make camp in combat.";
+            case Mapper::SiteRefusal::Combat: return "战斗中不能扎营。";
             case Mapper::SiteRefusal::TooFar: return "That spot is too far away.";
             case Mapper::SiteRefusal::NoGround: return "There is no ground to camp on there.";
             case Mapper::SiteRefusal::Water: return "That spot is under water.";
@@ -1956,17 +1956,17 @@ namespace Longwinter::Runtime::Camp
             }
             if (!F().ghosts_ready) {
                 spdlog::warn("BLUEPRINT refused source={} reason=ghost_forms_missing", source);
-                Notify("You cannot make camp now.");
+                Notify("现在不能扎营。");
                 return;
             }
             if (player->IsInCombat()) {
                 spdlog::info("BLUEPRINT refused source={} reason=combat", source);
-                Notify("You cannot make camp in combat.");
+                Notify("战斗中不能扎营。");
                 return;
             }
             if (const auto* state = player->AsActorState(); state && state->IsWeaponDrawn()) {
                 spdlog::info("BLUEPRINT refused source={} reason=weapon_drawn", source);
-                Notify("Sheathe your weapon to make camp.");
+                Notify("收起武器才能扎营。");
                 return;
             }
             const Gathered g = Gather(player, chosen_kit, option);
@@ -2011,7 +2011,7 @@ namespace Longwinter::Runtime::Camp
                 b.plan.stations.size(), b.ghosts.size(), b.fixed, KitName(chosen_kit), Mapper::ToString(option), b.plan.chosen_used, b.anchor.x,
                 b.anchor.y, b.anchor.heading);
             if (!b.fixed) {
-                Notify("Choose where to make camp.");
+                Notify("请选择扎营地点。");
             }
         }
 
@@ -2344,7 +2344,7 @@ namespace Longwinter::Runtime::Camp
             const RE::BSTSmartPointer<RE::IMessageBoxCallback> callback{ new StrikeConfirmCallback(source,
                 camp ? camp->CreateRefHandle() : RE::ObjectRefHandle{}) };
             if (!QueueBox("This tent is single use: packing it up destroys it, and nothing comes back.",
-                    { "Pack up", "Cancel" }, callback)) {
+                    { "收起", "取消" }, callback)) {
                 spdlog::warn("CAMP strike confirm failed source={}", source);
                 return;
             }
@@ -2455,14 +2455,14 @@ namespace Longwinter::Runtime::Camp
                 return;
             case Mapper::TentChoice::Dismiss:
                 if (ConjuredBedRole(ref.get()) == 1 && RemoveConjured(Mapper::ConjuredShelter::Maior, "bed")) {
-                    Notify("You dismiss the conjured camp.");
+                    Notify("你解散了召唤营地。");
                 }
                 return;
             case Mapper::TentChoice::Strike: {
                 if (!bed_menu || IsPlayerBedBase(ref->GetBaseObject())) {
                     auto* camp = bed_menu ? BedCamp(ref.get()) : nullptr;
                     if (ref->GetBaseObject() == F().bed_marker_player && !camp) {
-                        Notify("The camp for this bedroll could not be found.");
+                        Notify("找不到这卷铺盖所属的营地。");
                         return;
                     }
                     if (std::string_view(source) == "debug") {
@@ -2580,7 +2580,7 @@ namespace Longwinter::Runtime::Camp
                         // Fase 12 D (D274): a companion's bedroll; the followers still use it.
                         spdlog::info("CAMP bed refused source=activate reason=companion_bedroll bed={:08X}", a_target->GetFormID());
                         if (const auto* tasks = SKSE::GetTaskInterface()) {
-                            tasks->AddTask([]() { Notify("This bedroll is for a companion."); });
+                            tasks->AddTask([]() { Notify("这卷铺盖是给同伴用的。"); });
                         }
                         return true;
                     default:
@@ -2695,7 +2695,7 @@ namespace Longwinter::Runtime::Camp
                     TakePotBack(fire.get(), "take_apart", source);
                     spdlog::info("CAMP campfire removed slot=-1 unlit={:08X} lit=00000000 reason=take_apart source={}", fire->GetFormID(), source);
                     DeleteRef(fire.get());
-                    Notify("You take the campfire apart.");
+                    Notify("你拆掉了篝火。");
                 }
                 return;
             }
@@ -2728,7 +2728,7 @@ namespace Longwinter::Runtime::Camp
                     group[take.holder]->RemoveItem(forms.firewood, take.count, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
                 }
                 if (LightFire(slot, now, source)) {
-                    Notify("You light the campfire.");
+                    Notify("你点燃了篝火。");
                 }
                 return;
             }
@@ -2743,7 +2743,7 @@ namespace Longwinter::Runtime::Camp
             {
                 const bool pot = TakePotBack(fire.get(), "take_apart", source) > 0;
                 RemoveFire(slot, "removed", "take_apart", source);
-                Notify(pot ? "You take the campfire apart and take the cooking pot." : "You take the campfire apart.");
+                Notify(pot ? "You take the campfire apart and take the cooking pot." : "你拆掉了篝火。");
                 return;
             }
             case Mapper::CampfireChoice::TakePot:
@@ -2801,8 +2801,8 @@ namespace Longwinter::Runtime::Camp
             const bool has_pot = !PotsOn(fire.get(), pot_refs).Empty(); // D273
             const RE::BSTSmartPointer<RE::IMessageBoxCallback> callback{ new FireBoxCallback(fire_handle, lit, has_pot) };
             const char* first = lit ? "Put out" : light.c_str();
-            const bool ok = has_pot ? QueueBox(text.c_str(), { first, "Take apart", "Take the pot", "Leave" }, callback)
-                                    : QueueBox(text.c_str(), { first, "Take apart", "Leave" }, callback);
+            const bool ok = has_pot ? QueueBox(text.c_str(), { first, "Take apart", "Take the pot", "离开" }, callback)
+                                    : QueueBox(text.c_str(), { first, "Take apart", "离开" }, callback);
             if (!ok) {
                 spdlog::warn("CAMP campfire menu failed ref={:08X}", fire->GetFormID());
                 return;
@@ -2941,7 +2941,7 @@ namespace Longwinter::Runtime::Camp
                         PostTask([]() {
                             if (BP().active) {
                                 EndMode("cancel_key");
-                                Notify("You give up on making camp.");
+                                Notify("你放弃了扎营。");
                             }
                         });
                     }
@@ -3263,7 +3263,7 @@ namespace Longwinter::Runtime::Camp
                 } else if (why != "legacy_two_active") {
                     spdlog::info("MAGIC shelter removal refused kind={} reason={} furniture={:08X} reported={:08X} sit_state={} pose={:08X}",
                         Mapper::ToString(kind), reason, use.exact, use.reported, static_cast<int>(use.state), pose.marker);
-                    Notify("Get up before dismissing this conjured camp.");
+                    Notify("解散召唤营地前请先起身。");
                 }
                 return false;
             }
@@ -3271,7 +3271,7 @@ namespace Longwinter::Runtime::Camp
             const auto tent = plan.front().second;
             if (tent && !Wardrobe::Remove(tent->GetFormID())) {
                 if (std::string_view(reason) == "dismissed") {
-                    Notify("Collect your clothes before dismissing this camp.");
+                    Notify("解散营地前请先收回你的衣物。");
                 }
                 return false;
             }
@@ -3808,7 +3808,7 @@ namespace Longwinter::Runtime::Camp
                 DouseFire(i, step.state.since_hours, "burned_out", "tick");
                 if (player && !step.expired && player->GetWorldspace() == unlit->GetWorldspace()
                     && player->GetPosition().GetDistance(unlit->GetPosition()) <= mp.acampamento_raio_metros * Mapper::kUnitsPerMeter) {
-                    Notify("Your campfire has burned out.");
+                    Notify("你的篝火已烧尽。");
                 }
             }
             if (step.expired) {
@@ -3827,27 +3827,27 @@ namespace Longwinter::Runtime::Camp
         const auto* actor_state = player->AsActorState();
         if (!actor_state || actor_state->GetSitSleepState() != RE::SIT_SLEEP_STATE::kNormal || player->IsMoving() ||
             actor_state->IsSwimming() || actor_state->IsSneaking()) {
-            Notify("Stand still to conjure a shelter.");
+            Notify("站定不动才能召唤遮蔽。");
             spdlog::info("MAGIC shelter refused kind={} source={} reason=posture", Mapper::ToString(kind), source);
             return;
         }
         const auto other = kind == Mapper::ConjuredShelter::Menor ? Mapper::ConjuredShelter::Maior : Mapper::ConjuredShelter::Menor;
         if (LiveCampRef(LoadOwnedRef(c.tent_ref, c.tent))) {
             if (RemoveConjured(kind, "dismissed")) {
-                Notify("You dismiss the conjured shelter.");
+                Notify("你解散了召唤遮蔽。");
             }
             return;
         }
         const auto& other_camp = ConjuredOf(other);
         if (LiveCampRef(LoadOwnedRef(other_camp.tent_ref, other_camp.tent))) {
-            Notify("Dismiss your active conjured shelter first.");
+            Notify("请先解散当前生效的召唤遮蔽。");
             spdlog::info("MAGIC shelter refused kind={} source={} reason=another_active", Mapper::ToString(kind), source);
             return;
         }
         const RE::TESObjectCELL* cell = player->GetParentCell();
         if (!cell || cell->IsInteriorCell()) {
             spdlog::info("MAGIC shelter refused kind={} source={} reason=interior", Mapper::ToString(kind), source);
-            Notify("You cannot conjure a shelter indoors.");
+            Notify("室内不能召唤遮蔽。");
             return;
         }
         const float now = HoursPassed();
@@ -3913,7 +3913,7 @@ namespace Longwinter::Runtime::Camp
         if (!Mapper::CanCreateCamp(Mapper::CampCreation::ConjuredShelter, physical != 0, false)) {
             spdlog::info("MAGIC shelter refused kind={} source={} reason=physical_active tent={:08X}",
                 Mapper::ToString(kind), source, physical);
-            Notify("Pack up your tent before conjuring a shelter.");
+            Notify("召唤遮蔽前请先收起帐篷。");
             return;
         }
         if (!RemoveConjured(kind, "clear_stale")) {
@@ -3987,7 +3987,7 @@ namespace Longwinter::Runtime::Camp
             (lay.fire && !fire) || (lay.station && !station) ||
             std::ranges::find(extra, nullptr) != extra.end()) {
             RemoveConjured(kind, "rollback_incomplete");
-            Notify("The conjured shelter did not take shape.");
+            Notify("召唤的遮蔽未能成形。");
             return;
         }
         SetGlobal(c.placed_at, now);
@@ -4458,7 +4458,7 @@ namespace Longwinter::Runtime::Camp
         {
             const auto refuse = [&](const char* reason) {
                 spdlog::info("CAMP bed pose refused bed={:08X} reason={}", bed.GetFormID(), reason);
-                Notify("There is no clear space to use this bedroll right now.");
+                Notify("现在没有可放置这卷铺盖的空地。");
             };
             if (!IsOwnPlayerBed(&bed)) {
                 return refuse("wrong_bed");
@@ -4823,7 +4823,7 @@ namespace Longwinter::Runtime::Camp
                         };
                         RE::BSTSmartPointer<RE::IMessageBoxCallback> callback(new ClothesRackCallback(handle, *action));
                         QueueBox("Clothes Rack",
-                            { *action == Wardrobe::Action::Hang ? "Hang warm gear" : "Collect and dress", "Leave" }, callback);
+                            { *action == Wardrobe::Action::Hang ? "Hang warm gear" : "Collect and dress", "离开" }, callback);
                     });
                 }
                 return RE::BSEventNotifyControl::kContinue;
@@ -4886,7 +4886,7 @@ namespace Longwinter::Runtime::Camp
             if (Mapper::DecideCampActivation(Mapper::ActivatedPiece::Tent, true, false) == Mapper::CampActivation::TentNotice) {
                 spdlog::info("CAMP tent activate ref={:08X} menu=none", a_event->objectActivated->GetFormID());
                 if (const auto* tasks = SKSE::GetTaskInterface()) {
-                    tasks->AddTask([]() { Notify("Your bedroll holds the camp: sleep or pack up there."); });
+                    tasks->AddTask([]() { Notify("你的铺盖是营地核心：请到那里睡觉或撤营。"); });
                 }
             }
             return RE::BSEventNotifyControl::kContinue;
@@ -5894,7 +5894,7 @@ namespace Longwinter::Runtime::Camp
         }
         if (player->IsInCombat()) {
             EndMode("combat");
-            Notify("You cannot make camp in combat.");
+            Notify("战斗中不能扎营。");
             return;
         }
         if (const auto* state = player->AsActorState(); state && state->IsWeaponDrawn()) {
@@ -6062,7 +6062,7 @@ namespace Longwinter::Runtime::Camp
         const auto plan = Mapper::PlanStrike(placed.pieces, mapper);
         if (plan.Empty()) {
             spdlog::info("CAMP strike refused source={} reason=nothing_nearby", source);
-            Notify("There is no camp of yours to break here.");
+            Notify("此处没有你的营地可拆。");
             return;
         }
 
@@ -6157,7 +6157,7 @@ namespace Longwinter::Runtime::Camp
             if (Mapper::CampRemovalTouchesUse(use.exact, pose.tent, removal_ids, tent_ids)) {
                 spdlog::info("CAMP strike refused source={} reason=furniture_in_use furniture={:08X} reported={:08X} sit_state={} pose={:08X} pose_tent={:08X}",
                     source, use.exact, use.reported, static_cast<int>(use.state), pose.marker, pose.tent);
-                Notify("Get up before packing up this camp.");
+                Notify("收起营地前请先起身。");
                 return;
             }
         }
@@ -6233,7 +6233,7 @@ namespace Longwinter::Runtime::Camp
         spdlog::info("CAMP strike source={} back={} [{}] removed={} [{}] left={} beds={} lanterns={} furniture={:08X} reported={:08X} sit_state={}",
             source, returned, ids.empty() ? "-" : ids, plan.removed.size(), removed_ids.empty() ? "-" : removed_ids,
             left, beds, lanterns, use.exact, use.reported, static_cast<int>(use.state));
-        Notify("You pack up camp.");
+        Notify("你收起了营地。");
     }
 
     bool ShowInfoBox(const char* text)

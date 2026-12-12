@@ -169,11 +169,11 @@ namespace Longwinter::Runtime::CampWheel
                 Shown s;
                 s.slice = slice;
                 if (slice.option == Mapper::MountOption::FirewoodFire || !slice.entry) {
-                    s.name = "Campfire"; // D327, D348: the one campfire of the wheel
+                    s.name = "篝火"; // D327, D348: the one campfire of the wheel
                 } else {
                     s.name = Camp::KitDisplayName(slice.kit_local);
                     if (slice.option == Mapper::MountOption::TentOnly) {
-                        s.name += ", tent only"; // D328
+                        s.name += "，仅帐篷"; // D328
                     }
                 }
                 s.label = Mapper::WheelSliceLabel(slice);
@@ -391,7 +391,7 @@ namespace Longwinter::Runtime::CampWheel
                     Centered(d, { c.x, c.y - line * 0.7f }, IM_COL32(236, 226, 206, 255), s.name);
                     std::string sub = s.reason;
                     if (sub.empty() && !s.slice.player_has) {
-                        sub = "A follower carries it";
+                        sub = "由随从携带";
                     }
                     Centered(d, { c.x, c.y + line * 0.7f },
                         s.slice.Available() ? IM_COL32(190, 180, 160, 255) : IM_COL32(220, 120, 100, 255), sub);
@@ -400,12 +400,12 @@ namespace Longwinter::Runtime::CampWheel
                     Centered(d, { c.x, c.y - line * 0.7f }, IM_COL32(236, 226, 206, 255),
                         Mapper::WheelPowerLabel(Mapper::WheelPowerOf(hovered_power)));
                     Centered(d, { c.x, c.y + line * 0.7f }, ok ? IM_COL32(190, 180, 160, 255) : IM_COL32(220, 120, 100, 255),
-                        ok ? "A power" : "You do not have this power");
+                        ok ? "A power" : "你还没有这个能力");
                 } else {
                     if (n == 0) {
                         // D326: nothing to mount, the powers still at hand.
                         Centered(d, { c.x, c.y - line * 0.7f }, IM_COL32(190, 180, 160, 255), "Make camp");
-                        Centered(d, { c.x, c.y + line * 0.7f }, IM_COL32(220, 120, 100, 255), "Nothing to make camp with");
+                        Centered(d, { c.x, c.y + line * 0.7f }, IM_COL32(220, 120, 100, 255), "没有可用于扎营的东西");
                     } else {
                         Centered(d, c, IM_COL32(190, 180, 160, 255), "Make camp");
                     }

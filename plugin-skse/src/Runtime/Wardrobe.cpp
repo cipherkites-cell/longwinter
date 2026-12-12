@@ -306,9 +306,9 @@ namespace Longwinter::Runtime::Wardrobe
         spdlog::info("CAMP wardrobe {} tent={:08X} pieces={} occupied={}",
             action == Action::Hang ? "hang" : "collect", link->tent, moved, occupied);
         if (action == Action::Hang && moved == 0) {
-            Notify("You have no warm gear to hang here.");
+            Notify("你没有可以挂在这里的保暖衣物。");
         } else if (action == Action::Collect && occupied) {
-            Notify("Some gear is still on the clothes rack.");
+            Notify("衣架上还挂着一些衣物。");
         }
     }
 

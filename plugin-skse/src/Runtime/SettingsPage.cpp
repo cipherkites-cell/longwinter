@@ -40,7 +40,7 @@ namespace Longwinter::Runtime::SettingsPage
         std::atomic<bool> g_active{ false };
 
         // Summary page for the player's current conditions.
-        constexpr std::string_view kStatusPage = "Survival Status";
+        constexpr std::string_view kStatusPage = "生存状态";
 
         // What the widget holds while the player drags or types: the file is
         // written once, when the widget is released (Honest Work D194 does
@@ -104,8 +104,8 @@ namespace Longwinter::Runtime::SettingsPage
         void DrawReset()
         {
             static const char* result = nullptr;
-            constexpr const char* title = "Restore Longwinter defaults?";
-            if (ImGuiMCP::Button("Reset to Defaults")) {
+            constexpr const char* title = "恢复长冬默认设置？";
+            if (ImGuiMCP::Button("恢复默认")) {
                 // Opening the confirmation moves focus away from the old controls.
                 for (auto& pending : PendingValues()) {
                     pending = {};
@@ -116,24 +116,24 @@ namespace Longwinter::Runtime::SettingsPage
                 ImGuiMCP::OpenPopup(title);
             }
             if (ImGuiMCP::BeginPopupModal(title, nullptr, ImGuiMCP::ImGuiWindowFlags_AlwaysAutoResize)) {
-                ImGuiMCP::TextUnformatted("Restore the menu settings, including shortcuts and HUD placement?");
-                ImGuiMCP::TextUnformatted("Your per-item clothing adjustments will be kept.");
-                if (ImGuiMCP::Button("Restore Defaults")) {
+                ImGuiMCP::TextUnformatted("是否恢复菜单设置，包括快捷键与 HUD 位置？");
+                ImGuiMCP::TextUnformatted("你对每件衣物的单独调整会保留。");
+                if (ImGuiMCP::Button("恢复默认")) {
                     switch (Settings::ResetToDefaults()) {
                     case Settings::ResetResult::Applied:
-                        result = "Default settings restored.";
+                        result = "已恢复默认设置。";
                         break;
                     case Settings::ResetResult::AlreadyDefault:
-                        result = "Settings are already at their defaults.";
+                        result = "设置已处于默认值。";
                         break;
                     case Settings::ResetResult::Failed:
-                        result = "Could not restore defaults. Check that Longwinter.user.ini is writable and try again.";
+                        result = "无法恢复默认值。请确认 Longwinter.user.ini 可写后重试。";
                         break;
                     }
                     ImGuiMCP::CloseCurrentPopup();
                 }
                 ImGuiMCP::SameLine();
-                if (ImGuiMCP::Button("Cancel")) {
+                if (ImGuiMCP::Button("取消")) {
                     ImGuiMCP::CloseCurrentPopup();
                 }
                 ImGuiMCP::EndPopup();
@@ -224,7 +224,7 @@ namespace Longwinter::Runtime::SettingsPage
                         }
                     }
                     const std::string button = label + ": " + (g_capture_entry == index ?
-                        "Press a key or Esc to cancel" : Mapper::ShortcutName(code));
+                        "按下按键，Esc 取消" : Mapper::ShortcutName(code));
                     if (ImGuiMCP::Button(button.c_str())) {
                         if (g_capture_entry == index) {
                             g_capture_entry.reset();
@@ -238,7 +238,7 @@ namespace Longwinter::Runtime::SettingsPage
                     }
                     if (entry.def == "0" && code != 0) {
                         ImGuiMCP::SameLine();
-                        if (ImGuiMCP::Button("Clear")) {
+                        if (ImGuiMCP::Button("清除")) {
                             g_capture_entry.reset();
                             Shortcut::capture_until.store(0);
                             Save(entry, "0");
@@ -302,7 +302,7 @@ namespace Longwinter::Runtime::SettingsPage
                 if (!entry.help.empty()) {
                     ImGuiMCP::SetTooltip("%s", std::string(entry.help).c_str());
                 } else {
-                    ImGuiMCP::SetTooltip("[%s] %s, default %s", section.c_str(), key.c_str(), std::string(entry.def).c_str());
+                    ImGuiMCP::SetTooltip("[%s] %s，默认 %s", section.c_str(), key.c_str(), std::string(entry.def).c_str());
                 }
             }
             ImGuiMCP::PopID();
@@ -320,8 +320,8 @@ namespace Longwinter::Runtime::SettingsPage
             if (!intro.empty()) {
                 ImGuiMCP::TextWrapped("%s", intro.c_str());
             }
-            ImGuiMCP::TextWrapped("%s", "Changes are saved to Longwinter.user.ini and apply on the next update.");
-            if (pages[page_index] == "General Options") {
+            ImGuiMCP::TextWrapped("%s", "改动会写入 Longwinter.user.ini，并在下次更新时生效。");
+            if (page_index == 0) {
                 DrawReset();
             }
             ImGuiMCP::Separator();
@@ -346,7 +346,7 @@ namespace Longwinter::Runtime::SettingsPage
             };
             const int forced = Settings::IntOr("Debug", "iNivel", -1);
             if (forced >= 0 && forced <= 2) {
-                return name(forced) + " (test setting)";
+                return name(forced) + "（测试设置）";
             }
             return name(Settings::IntOr("Geral", "iDificuldade", 1));
         }
@@ -356,13 +356,13 @@ namespace Longwinter::Runtime::SettingsPage
             RefreshFromDisk();
             const auto reading = Contract::Read(0x14);
             const int stage = std::clamp(reading.stage, 0, 9);
-            ImGuiMCP::Text("Mod version: %s", Version::kString);
-            ImGuiMCP::Text("Body temperature: %.1f", reading.temperature);
-            ImGuiMCP::Text("Current stage: %s", Apply::ThermometerStageName(static_cast<Engine::Thermal::Stage>(stage)));
+            ImGuiMCP::Text("模组版本：%s", Version::kString);
+            ImGuiMCP::Text("体温：%.1f", reading.temperature);
+            ImGuiMCP::Text("当前阶段：%s", Apply::ThermometerStageName(static_cast<Engine::Thermal::Stage>(stage)));
             const auto snapshot = Thermometer::Snapshot();
-            ImGuiMCP::Text("In a shelter: %s", Apply::ShelterStatus(snapshot.input.shelter, reading.sheltered));
-            ImGuiMCP::Text("Difficulty level: %s", DifficultyText().c_str());
-            ImGuiMCP::TextWrapped("%s", "Open Clothing to review and adjust the items you are wearing.");
+            ImGuiMCP::Text("遮蔽：%s", Apply::ShelterStatus(snapshot.input.shelter, reading.sheltered));
+            ImGuiMCP::Text("难度：%s", DifficultyText().c_str());
+            ImGuiMCP::TextWrapped("%s", "打开「衣物」页可查看并调整你身上的物品。");
             // D255: the reading the power shows, and what each worn piece does.
             if (snapshot.valid) {
                 ImGuiMCP::Separator();
@@ -371,9 +371,9 @@ namespace Longwinter::Runtime::SettingsPage
                 }
                 ImGuiMCP::Separator();
                 if (snapshot.pieces.empty()) {
-                    ImGuiMCP::Text("%s", "Worn: nothing that covers you.");
+                    ImGuiMCP::Text("%s", "穿着：没有任何遮挡身体的物品。");
                 } else {
-                    ImGuiMCP::Text("%s", "Worn (warmth, wind blocked):");
+                    ImGuiMCP::Text("%s", "穿着（保暖、挡风）：");
                     for (const auto& piece : snapshot.pieces) {
                         const std::string line = Apply::PieceLine(
                             piece.name, piece.insulation, piece.sealing, snapshot.params, piece.outer_cloak);
@@ -383,19 +383,19 @@ namespace Longwinter::Runtime::SettingsPage
             }
             // Fase 18 (D323): another copy of the guide book.
             ImGuiMCP::Separator();
-            if (ImGuiMCP::Button("Take a copy of Notes for the Long Winter")) {
+            if (ImGuiMCP::Button("取一份《长冬手记》")) {
                 Intro::GiveGuide("smf");
             }
             // Conserto rodada 10 C (D343): the first run, off for good or back in this game.
             bool refused = Intro::Refused();
-            if (ImGuiMCP::Checkbox("Never show the first-run messages (any game)", &refused)) {
+            if (ImGuiMCP::Checkbox("永不再显示首次运行消息（所有游戏）", &refused)) {
                 Intro::SetRefused(refused, "smf");
             }
-            if (ImGuiMCP::Button("Show the first-run messages again in this game")) {
+            if (ImGuiMCP::Button("在本局游戏中重新显示首次运行消息")) {
                 Intro::ResetSeen("smf");
             }
             ImGuiMCP::Separator();
-            ImGuiMCP::TextWrapped("%s", "Settings are saved at once and apply on the next update. The advanced pages come last.");
+            ImGuiMCP::TextWrapped("%s", "设置会立即保存，并在下次更新时生效。进阶页面排在最后。");
         }
 
         template <std::size_t N>
@@ -421,9 +421,9 @@ namespace Longwinter::Runtime::SettingsPage
             return;
         }
         const auto pages = Mapper::SettingsPages();
-        SKSEMenuFramework::SetSection("Longwinter");
+        SKSEMenuFramework::SetSection("长冬");
         SKSEMenuFramework::AddSectionItem(std::string(kStatusPage), RenderStatus);
-        SKSEMenuFramework::AddSectionItem("Clothing", ClothingPage::Render);
+        SKSEMenuFramework::AddSectionItem("衣物", ClothingPage::Render);
         std::size_t added = 0;
         for (std::size_t i = 0; i < pages.size() && i < kRenderers.size(); ++i) {
             SKSEMenuFramework::AddSectionItem(std::string(pages[i]), kRenderers[i]);
